@@ -5,7 +5,6 @@ import type {
   ReadingsResponse,
   ReportsResponse,
   User,
-  UserRole,
 } from '../types';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
@@ -40,7 +39,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  register(payload: { name: string; email: string; password: string; role?: UserRole }) {
+  register(payload: { name: string; email: string; password: string }) {
     return request<{ user: User; token: string }>('/auth/register', {
       method: 'POST',
       body: JSON.stringify(payload),

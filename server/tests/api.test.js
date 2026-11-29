@@ -1,3 +1,4 @@
+import bcrypt from 'bcrypt';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 
@@ -167,9 +168,19 @@ const { computeDateRanges } = await import('../src/services/reportService.js');
 const app = createApp();
 
 async function registerAndLogin(name, email, role = 'patient') {
+  if (role === 'doctor') {
+    const passwordHash = await bcrypt.hash('Password123!', 10);
+    await mockPrisma.user.create({
+      data: { name, email, passwordHash, role: 'doctor' },
+    });
+    const loginRes = await request(app)
+      .post('/api/auth/login')
+      .send({ email, password: 'Password123!' });
+    return { user: loginRes.body.user, token: loginRes.body.token };
+  }
   const res = await request(app)
     .post('/api/auth/register')
-    .send({ name, email, password: 'Password123!', role });
+    .send({ name, email, password: 'Password123!' });
   return { user: res.body.user, token: res.body.token };
 }
 
@@ -203,6 +214,17 @@ describe('Sweety API', () => {
       });
       expect(login.status).toBe(200);
       expect(login.body.token).toBeTruthy();
+    });
+
+    it('ignores role on public register and always assigns patient role', async () => {
+      const reg = await request(app).post('/api/auth/register').send({
+        name: 'Sneaky User',
+        email: 'sneaky@example.com',
+        password: 'Password123!',
+        role: 'doctor',
+      });
+      expect(reg.status).toBe(201);
+      expect(reg.body.user.role).toBe('patient');
     });
 
     it('isolates readings between users', async () => {

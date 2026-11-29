@@ -1,13 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '../context/AuthContext';
-import type { UserRole } from '../types';
 import {
   Alert,
   Button,
   Card,
   CardContent,
   Input,
-  Select,
 } from '../components/ui';
 
 export function AuthPage() {
@@ -16,7 +14,6 @@ export function AuthPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<UserRole>('patient');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -28,7 +25,7 @@ export function AuthPage() {
       if (mode === 'login') {
         await login(email, password);
       } else {
-        await register(name, email, password, role);
+        await register(name, email, password);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed.');
@@ -97,25 +94,14 @@ export function AuthPage() {
 
             <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
               {mode === 'register' && (
-                <>
-                  <Input
-                    label="Full name"
-                    type="text"
-                    placeholder="Alex Rivera"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    required
-                  />
-                  <Select<UserRole>
-                    label="Account type"
-                    value={role}
-                    onChange={(e) => setRole(e.target.value as UserRole)}
-                    options={[
-                      { label: 'Patient', value: 'patient' },
-                      { label: 'Doctor', value: 'doctor' },
-                    ]}
-                  />
-                </>
+                <Input
+                  label="Full name"
+                  type="text"
+                  placeholder="Alex Rivera"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                />
               )}
 
               <Input

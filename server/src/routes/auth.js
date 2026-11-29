@@ -8,7 +8,7 @@ const SALT_ROUNDS = 10;
 
 router.post('/register', async (req, res, next) => {
   try {
-    const { name, email, password, role } = req.body || {};
+    const { name, email, password } = req.body || {};
 
     if (!name || typeof name !== 'string' || !name.trim()) {
       return res.status(400).json({ error: 'Name is required.' });
@@ -21,7 +21,6 @@ router.post('/register', async (req, res, next) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const assignedRole = role === 'doctor' ? 'doctor' : 'patient';
 
     const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
     if (existing) {
@@ -34,7 +33,7 @@ router.post('/register', async (req, res, next) => {
         name: name.trim(),
         email: normalizedEmail,
         passwordHash,
-        role: assignedRole,
+        role: 'patient',
       },
       select: {
         id: true,
