@@ -57,7 +57,7 @@ services:
       context: ./client
       dockerfile: Dockerfile
       args:
-        VITE_API_URL: http://localhost:3000/api
+        VITE_API_URL: /api
     container_name: sweety-client
     restart: unless-stopped
     ports:
