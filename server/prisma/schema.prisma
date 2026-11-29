@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  patient
+  doctor
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  role         Role      @default(patient)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  readings     Reading[]
+  patients     DoctorPatient[] @relation("DoctorAssignments")
+  doctors      DoctorPatient[] @relation("PatientAssignments")
+
+  @@map("users")
+}
+
+model Reading {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @map("user_id")
+  readingDate DateTime @map("reading_date") @db.Date
+  slot        String
+  value       Int
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, readingDate, slot])
+  @@index([userId, readingDate])
+  @@map("readings")
+}
+
+model DoctorPatient {
+  doctorId   Int      @map("doctor_id")
+  patientId  Int      @map("patient_id")
+  assignedAt DateTime @default(now()) @map("assigned_at")
+
+  doctor  User @relation("DoctorAssignments", fields: [doctorId], references: [id], onDelete: Cascade)
+  patient User @relation("PatientAssignments", fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@id([doctorId, patientId])
+  @@map("doctor_patients")
+}
