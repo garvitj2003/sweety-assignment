@@ -22,6 +22,12 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = localStorage.getItem('sweety_token');
   const headers = new Headers(options.headers);
   headers.set('Content-Type', 'application/json');
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz) headers.set('X-Timezone', tz);
+  } catch {
+    // Ignore if Intl timezone is unavailable
+  }
   if (token) {
     headers.set('Authorization', `Bearer ${token}`);
   }

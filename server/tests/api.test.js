@@ -353,6 +353,41 @@ describe('Sweety API', () => {
       expect(fifth.status).toBe(400);
       expect(fifth.body.error).toBe('You can add only 4 readings per day.');
     });
+
+    it('validates future dates using the client IANA timezone rather than server UTC', async () => {
+      const { token } = await registerAndLogin('TZ User', 'tz@example.com');
+
+      // 2026-11-29T19:30:00Z is 2026-11-30 01:00 in Asia/Kolkata, but 2026-11-29 11:30 in America/Los_Angeles
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-11-29T19:30:00.000Z'));
+
+      try {
+        const istToday = await request(app)
+          .post('/api/readings')
+          .set('Authorization', `Bearer ${token}`)
+          .set('X-Timezone', 'Asia/Kolkata')
+          .send({ date: '2026-11-30', slot: 'Morning (fasting)', value: 98 });
+        expect(istToday.status).toBe(201);
+
+        const istFuture = await request(app)
+          .post('/api/readings')
+          .set('Authorization', `Bearer ${token}`)
+          .set('X-Timezone', 'Asia/Kolkata')
+          .send({ date: '2026-12-01', slot: 'Morning (fasting)', value: 98 });
+        expect(istFuture.status).toBe(400);
+        expect(istFuture.body.error).toBe('Date cannot be in the future.');
+
+        const pstFuture = await request(app)
+          .post('/api/readings')
+          .set('Authorization', `Bearer ${token}`)
+          .set('X-Timezone', 'America/Los_Angeles')
+          .send({ date: '2026-11-30', slot: 'After breakfast', value: 115 });
+        expect(pstFuture.status).toBe(400);
+        expect(pstFuture.body.error).toBe('Date cannot be in the future.');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 
   describe('Reports & Date Ranges', () => {

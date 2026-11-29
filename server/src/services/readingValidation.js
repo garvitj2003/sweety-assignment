@@ -7,7 +7,14 @@ export const VALID_SLOTS = [
 
 export const SLOT_ORDER = new Map(VALID_SLOTS.map((slot, idx) => [slot, idx]));
 
-export function getTodayDateString() {
+export function getTodayDateString(timeZone) {
+  if (timeZone && typeof timeZone === 'string') {
+    try {
+      return new Date().toLocaleDateString('en-CA', { timeZone });
+    } catch {
+      // Fall back to server default if an invalid IANA timezone is supplied
+    }
+  }
   return new Date().toLocaleDateString('en-CA');
 }
 
@@ -34,7 +41,7 @@ export function formatDateOnly(dateObj) {
   return dateObj.toISOString().slice(0, 10);
 }
 
-export function validateReadingInput({ date, slot, value }) {
+export function validateReadingInput({ date, slot, value, timeZone }) {
   if (value === undefined || value === null || String(value).trim() === '') {
     return 'Please enter a glucose value.';
   }
@@ -48,7 +55,7 @@ export function validateReadingInput({ date, slot, value }) {
     return 'Please select a valid date (YYYY-MM-DD).';
   }
 
-  const today = getTodayDateString();
+  const today = getTodayDateString(timeZone);
   if (date > today) {
     return 'Date cannot be in the future.';
   }

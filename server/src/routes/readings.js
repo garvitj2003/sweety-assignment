@@ -67,7 +67,8 @@ router.get('/', async (req, res, next) => {
 router.post('/', async (req, res, next) => {
   try {
     const { date, slot, value } = req.body || {};
-    const validationError = validateReadingInput({ date, slot, value });
+    const timeZone = req.headers['x-timezone'] || req.body?.timeZone;
+    const validationError = validateReadingInput({ date, slot, value, timeZone });
     if (validationError) {
       return res.status(400).json({ error: validationError });
     }
@@ -119,7 +120,8 @@ router.put('/:id', async (req, res, next) => {
     }
 
     const { date, slot, value } = req.body || {};
-    const validationError = validateReadingInput({ date, slot, value });
+    const timeZone = req.headers['x-timezone'] || req.body?.timeZone;
+    const validationError = validateReadingInput({ date, slot, value, timeZone });
     if (validationError) {
       return res.status(400).json({ error: validationError });
     }
