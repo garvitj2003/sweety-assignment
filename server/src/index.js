@@ -4,7 +4,7 @@ import prisma from './db/prisma.js';
 import { closeRedis, getRedisClient } from './services/cache.js';
 import { startReminderWorker, stopReminderWorker } from './jobs/reminderJob.js';
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3000;
 
 getRedisClient();
 startReminderWorker();

@@ -50,7 +50,7 @@ docker compose exec server npm run db:seed
 ```
 
 - Frontend: `http://localhost:5173`
-- API: `http://localhost:5000/api`
+- API: `http://localhost:3000/api`
 
 ### Option 2: Local Development
 
