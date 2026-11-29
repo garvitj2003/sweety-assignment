@@ -20,7 +20,7 @@ export function Badge({ tone = 'neutral', children, className = '' }: BadgeProps
   return (
     <span
       className={[
-        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-tight tabular-nums',
+        'inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-tight tabular-nums',
         TONE_CLASSES[tone],
         className,
       ].join(' ')}
